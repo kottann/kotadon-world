@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こたどんWORLD 管理者</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101817;color:#e8f4ed;font-family:Arial,sans-serif}
+header{background:#1c3028;padding:20px;border-bottom:2px solid #527b5d}
+header h1{margin:0;color:#a3e6a5}
+header p{color:#a9bbae;margin:6px 0 0}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+aside{width:220px;background:#17251f;padding:15px}
+aside button{display:block;width:100%;margin:5px 0;text-align:left;background:#263b30}
+button{border:0;border-radius:8px;padding:11px;background:#386747;color:white;cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(1.2)}
+main{padding:22px;flex:1;min-width:0}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:#20352b;border:1px solid #45634e;border-radius:12px;padding:16px}
+.card strong{font-size:24px;color:#a9e8a6}
+h2{color:#a9e8a6;margin-top:0}
+table{width:100%;border-collapse:collapse;background:#20352b;border-radius:10px;overflow:hidden}
+th,td{padding:12px;border-bottom:1px solid #405747;text-align:left}
+th{color:#a9e8a6}
+input,select{background:#14221b;color:white;border:1px solid #52705a;border-radius:7px;padding:10px;max-width:100%}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.muted{color:#a9bbae;font-size:13px}
+.notice{background:#3a3020;padding:12px;border-radius:8px;color:#f4d997;margin-bottom:15px}
+@media(max-width:650px){
+.layout{display:block}
+aside{width:100%;display:flex;overflow-x:auto}
+aside button{min-width:120px}
+main{padding:14px}
+table{font-size:12px}
+th,td{padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>⚙️ KOTADON WORLD ADMIN</h1>
+<p>Developer Control Panel</p>
+</header>
+
+<div class="layout">
+<aside>
+<button onclick="show('dashboard')">🏠 ダッシュボード</button>
+<button onclick="show('users')">👥 ユーザー管理</button>
+<button onclick="show('items')">🎒 アイテム管理</button>
+<button onclick="show('shop')">🛍 ショップ管理</button>
+<button onclick="show('groups')">💬 グループ管理</button>
+<button onclick="show('logs')">📜 チャット履歴</button>
+<button onclick="show('history')">🎮 ゲーム履歴</button>
+</aside>
+
+<main>
+<div class="notice">
+⚠️ 開発用プレビュー画面です。現在はサンプルデータを表示しています。
+</div>
+
+<section id="dashboard" class="section active">
+<h2>ダッシュボード</h2>
+<div class="cards">
+<div class="card">登録ユーザー<br><strong id="userCount">3</strong></div>
+<div class="card">総COIN<br><strong>12,500</strong></div>
+<div class="card">グループ数<br><strong>2</strong></div>
+<div class="card">販売商品数<br><strong>7</strong></div>
+</div>
+<h2 style="margin-top:25px">管理者メニュー</h2>
+<p>こたどんWORLD全体の状態を確認する画面です。</p>
+<p class="muted">実際の数字はデータベース接続後に表示されます。</p>
+</section>
+
+<section id="users" class="section">
+<h2>👥 ユーザー管理</h2>
+<div class="tools">
+<input id="userSearch" placeholder="ユーザー検索" oninput="renderUsers()">
+</div>
+<table>
+<thead><tr><th>ユーザー</th><th>レベル</th><th>COIN</th><th>操作</th></tr></thead>
+<tbody id="userRows"></tbody>
+</table>
+</section>
+
+<section id="items" class="section">
+<h2>🎒 アイテム管理</h2>
+<table>
+<thead><tr><th>アイテム名</th><th>種類</th><th>価格</th></tr></thead>
+<tbody>
+<tr><td>草のぼうし</td><td>帽子</td><td>100 COIN</td></tr>
+<tr><td>金の王冠</td><td>帽子</td><td>500 COIN</td></tr>
+<tr><td>青いパーカー</td><td>服</td><td>200 COIN</td></tr>
+<tr><td>冒険ブーツ</td><td>靴</td><td>150 COIN</td></tr>
+</tbody>
+</table>
+<p class="muted">今後、追加・編集・削除機能を接続するよ。</p>
+</section>
+
+<section id="shop" class="section">
+<h2>🛍 ショップ管理</h2>
+<div class="card">
+<h3>商品を追加</h3>
+<p>商品名</p><input id="newName" placeholder="商品名">
+<p>価格（COIN）</p><input id="newPrice" type="number" placeholder="価格">
+<div class="tools"><button onclick="addProduct()">商品を追加</button></div>
+</div>
+<div id="productList" class="cards" style="margin-top:15px"></div>
+</section>
+
+<section id="groups" class="section">
+<h2>💬 グループ管理</h2>
+<table>
+<thead><tr><th>グループ</th><th>状態</th></tr></thead>
+<tbody>
+<tr><td>サンプルグループA</td><td>接続例</td></tr>
+<tr><td>サンプルグループB</td><td>接続例</td></tr>
+</tbody>
+</table>
+<p class="muted">実際のLINEグループはBot接続後に表示。</p>
+</section>
+
+<section id="logs" class="section">
+<h2>📜 チャット履歴</h2>
+<p>Botが受信したグループメッセージを確認する画面。</p>
+<div class="card">
+<p>まだチャット履歴はありません。</p>
+<p class="muted">Bot接続後、保存対象として設定したメッセージだけが表示されます。</p>
+</div>
+</section>
+
+<section id="history" class="section">
+<h2>🎮 ゲーム履歴</h2>
+<table>
+<thead><tr><th>ユーザー</th><th>内容</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>冒険者001</td><td>森の冒険</td><td>クリア</td></tr>
+<tr><td>冒険者002</td><td>カジノ</td><td>サンプル</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</div>
+
+<script>
+const users=[
+{id:"001",name:"冒険者001",level:5,coin:1200},
+{id:"002",name:"冒険者002",level:3,coin:800},
+{id:"003",name:"冒険者003",level:8,coin:4500}
+];
+let products=[
+{name:"草のぼうし",price:100},
+{name:"青いパーカー",price:200},
+{name:"金の王冠",price:500}
+];
+
+function show(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function renderUsers(){
+ const q=document.getElementById("userSearch").value.toLowerCase();
+ document.getElementById("userRows").innerHTML=users
+ .filter(u=>(u.name+u.id).toLowerCase().includes(q))
+ .map(u=>`<tr><td>${u.name}</td><td>${u.level}</td><td>${u.coin} COIN</td><td><button onclick="editCoin('${u.id}')">COIN変更</button></td></tr>`)
+ .join("");
+}
+function editCoin(id){
+ const u=users.find(x=>x.id===id);
+ const amount=prompt(u.name+" のCOIN変更\n追加は正の数、回収は負の数");
+ if(amount===null||amount.trim()==="")return;
+ const n=Number(amount);
+ if(!Number.isSafeInteger(n))return alert("整数を入力してね");
+ if(u.coin+n<0)return alert("COINが足りません");
+ u.coin+=n;
+ renderUsers();
+ alert("プレビュー上の数値を変更しました");
+}
+function addProduct(){
+ const name=document.getElementById("newName").value.trim();
+ const price=Number(document.getElementById("newPrice").value);
+ if(!name||!Number.isSafeInteger(price)||price<0)return alert("商品名と正しい価格を入力してね");
+ products.push({name,price});
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+ renderProducts();
+}
+function renderProducts(){
+ document.getElementById("productList").innerHTML=products.map(p=>
+ `<div class="card"><b>${p.name}</b><p>${p.price} COIN</p></div>`
+ ).join("");
+}
+renderUsers();
+renderProducts();
+</script>
+</body>
+</html>
