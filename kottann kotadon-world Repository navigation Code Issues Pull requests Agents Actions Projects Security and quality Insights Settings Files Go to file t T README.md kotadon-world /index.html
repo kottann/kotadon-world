@@ -3,397 +3,524 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>こたどんWORLD</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-:root{--bg:#101a19;--panel:#1b2b27;--green:#83d58d;--gold:#f5d477;--muted:#a9bdb0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#eff8f0;font-family:Arial,sans-serif}
-header{padding:17px;background:#1b3028;border-bottom:2px solid #43694d;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:19px;color:var(--green);margin:0}
-header small{color:var(--muted)}
-main{max-width:950px;margin:auto;padding:15px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}
-.stat,.panel,.card{background:var(--panel);border:1px solid #3b5946;border-radius:12px}
-.stat{padding:11px;text-align:center;font-size:13px}
-.stat b{display:block;color:var(--gold);font-size:19px;margin-top:4px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
-button{background:#345d43;color:white;border:0;border-radius:9px;padding:11px 8px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.4}
-button:active{transform:scale(.97)}
-nav button.active{background:var(--green);color:#14241a}
-.panel{display:none;padding:16px;margin-bottom:14px}
-.panel.active{display:block}
-h2{color:var(--green);font-size:19px;margin-top:0}
-h3{font-size:15px;color:#d3edcf}
-.muted{font-size:12px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.card{padding:12px}
-.card p{font-size:13px}
-.card button{width:100%;margin-top:8px}
-.price{color:var(--gold);font-weight:bold}
-.avatarbox{text-align:center;padding:15px;background:#263d30;border-radius:12px}
-.pixel{width:140px;height:180px;image-rendering:pixelated}
-.slots{display:flex;justify-content:center;gap:10px;font-size:38px;background:#101c17;padding:18px;border-radius:10px;margin:12px 0}
-input,select{background:#14231b;color:white;border:1px solid #52705a;padding:10px;border-radius:8px;width:100%}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row button{flex:1}
-.scene{height:210px;border-radius:12px;position:relative;overflow:hidden;margin-bottom:13px;border:2px solid #597452;background:#355e3b}
-.scene.forest{background:linear-gradient(#72b8c5 0 48%,#3c7c46 48% 100%)}
-.scene.mountain{background:linear-gradient(#8aafc0 0 55%,#77766b 55% 100%)}
-.scene.ruins{background:linear-gradient(#555d71 0 48%,#6e6651 48% 100%)}
-.scene .sun{position:absolute;right:35px;top:22px;width:35px;height:35px;background:#f6db83;border-radius:50%}
-.tree{position:absolute;bottom:25px;font-size:55px;filter:drop-shadow(2px 3px #233)}
-.sceneTitle{position:absolute;left:12px;top:10px;background:#17251dcc;padding:8px;border-radius:7px}
-.sceneChar{position:absolute;bottom:15px;left:48%;font-size:42px}
-.log{background:#101c17;padding:12px;border-radius:9px;min-height:55px;line-height:1.7;font-size:14px}
-.choice{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.hp{height:12px;background:#492d31;border-radius:10px;overflow:hidden}
-.hp div{height:100%;background:#e76c68}
-hr{border:0;border-top:1px solid #405747;margin:15px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
-@media(max-width:430px){nav{grid-template-columns:repeat(3,1fr)}}
+body{margin:0;background:#111827;color:#f8fafc;font-family:monospace}
+button{background:#334155;color:white;border:2px solid #64748b;padding:11px;margin:4px;cursor:pointer;font-weight:bold}
+button:hover{background:#475569}
+button:disabled{opacity:.4;cursor:not-allowed}
+header{background:#020617;padding:14px;border-bottom:3px solid #64748b}
+h1{margin:0;color:#facc15;font-size:23px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
+.stat{background:#1e293b;padding:8px;text-align:center;border:1px solid #475569}
+.stat b{display:block;color:#facc15;font-size:17px}
+nav{display:flex;flex-wrap:wrap;background:#0f172a;padding:5px;position:sticky;top:0;z-index:5}
+nav button{flex:1;min-width:75px;font-size:12px}
+main{max-width:850px;margin:auto;padding:12px}
+.panel{background:#1e293b;border:2px solid #475569;padding:14px;margin:12px 0}
+h2{color:#facc15;border-bottom:2px solid #475569;padding-bottom:8px}
+h3{color:#93c5fd}
+.small{font-size:12px;color:#cbd5e1}
+.gold{color:#facc15}
+.good{color:#4ade80}
+.bad{color:#f87171}
+.bar{height:14px;background:#450a0a;border:1px solid #94a3b8;margin:5px 0 10px}
+.bar span{display:block;height:100%;background:#ef4444}
+.mpbar{background:#172554}
+.mpbar span{background:#3b82f6}
+.card{background:#0f172a;border:1px solid #475569;padding:12px;margin:8px 0}
+.pixel-scene{background:#14532d;border:4px solid #64748b;min-height:190px;display:flex;align-items:center;justify-content:center;gap:35px;position:relative;overflow:hidden}
+.pixel-scene.cave{background:#292524}
+.pixel-scene.ruins{background:#44403c}
+.sprite{width:64px;height:76px;position:relative;image-rendering:pixelated}
+.hero:before{content:"";position:absolute;left:20px;top:0;width:25px;height:25px;background:#f1c27d;box-shadow:0 0 0 5px #78350f}
+.hero:after{content:"";position:absolute;left:14px;top:28px;width:38px;height:32px;background:#2563eb;box-shadow:0 32px 0 -5px #78350f,0 32px 0 0 #1e293b}
+.enemy:before{content:"";position:absolute;left:10px;top:15px;width:45px;height:42px;background:#22c55e;border-radius:45% 45% 30% 30%;box-shadow:0 10px 0 #15803d}
+.enemy:after{content:"";position:absolute;left:20px;top:28px;width:6px;height:6px;background:#111827;box-shadow:20px 0 #111827}
+.slime:before{background:#38bdf8;border-radius:50% 50% 25% 25%;box-shadow:0 10px 0 #0369a1}
+.bat:before{background:#a78bfa;border-radius:50%;box-shadow:-25px 8px 0 -3px #7c3aed,25px 8px 0 -3px #7c3aed}
+.golem:before{background:#a8a29e;border-radius:8px;box-shadow:0 12px 0 #78716c}
+.scene-label{position:absolute;bottom:8px;left:10px;color:#fff;font-size:12px}
+.item-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hidden{display:none}
+#message{white-space:pre-line;color:#fde68a}
+footer{text-align:center;color:#94a3b8;padding:20px;font-size:11px}
 </style>
 </head>
 <body>
 <header>
- <div><h1>🌿 こたどんWORLD</h1><small>PIXEL ADVENTURE</small></div>
- <small id="lineStatus">WORLD ONLINE</small>
-</header>
-<main>
-<div class="stats">
- <div class="stat">🪙 COIN<b id="coins">100</b></div>
- <div class="stat">⭐ LEVEL<b id="level">1</b></div>
- <div class="stat">✨ EXP<b id="exp">0</b></div>
+<h1>こたどんWORLD</h1>
+<div class="small">PIXEL ADVENTURE WORLD</div>
+<div id="stats">
+<div class="stat">LEVEL<b id="level">1</b></div>
+<div class="stat">COIN<b id="coin">100</b></div>
+<div class="stat">HP<b id="hp">100/100</b></div>
+<div class="stat">MP<b id="mp">20/20</b></div>
 </div>
+<div class="bar"><span id="hpbar" style="width:100%"></span></div>
+<div class="bar mpbar"><span id="mpbar" style="width:100%"></span></div>
+</header>
 
 <nav>
-<button class="active" onclick="page('home',this)">ホーム</button>
-<button onclick="page('profile',this)">プロフィール</button>
-<button onclick="page('equipment',this)">装備</button>
-<button onclick="page('shop',this)">ショップ</button>
-<button onclick="page('inventory',this)">持ち物</button>
-<button onclick="page('adventure',this)">冒険</button>
-<button onclick="page('casino',this)">カジノ</button>
-<button onclick="page('quest',this)">クエスト</button>
+<button onclick="page('home')">ホーム</button>
+<button onclick="page('adventure')">冒険</button>
+<button onclick="page('quest')">クエスト</button>
+<button onclick="page('shop')">ショップ</button>
+<button onclick="page('inventory')">持ち物</button>
+<button onclick="page('bestiary')">敵図鑑</button>
+<button onclick="page('profile')">ステータス</button>
 </nav>
 
-<section id="home" class="panel active">
-<h2>🏡 こたどんWORLD</h2>
-<p>自分だけの冒険者になって世界を旅しよう！</p>
-<div class="avatarbox">
-<div id="homeAvatar"></div>
-<b id="playerName">冒険者</b>
-<p class="muted">今日も冒険に出発しよう！</p>
+<main>
+<section id="home">
+<div class="panel">
+<h2>こたどんWORLDへようこそ</h2>
+<p>広大な世界を冒険し、モンスターを倒して成長しよう。</p>
+<div class="pixel-scene">
+<div class="sprite hero"></div>
+<div class="scene-label">はじまりの草原</div>
 </div>
-<hr>
-<h3>📅 ログインボーナス</h3>
-<p id="loginText">毎日ログインしてCOINをゲット！</p>
-<button onclick="login()">ログインボーナスを受け取る</button>
-</section>
-
-<section id="profile" class="panel">
-<h2>👤 プロフィール</h2>
-<div class="avatarbox"><div id="profileAvatar"></div><b id="profileName">冒険者</b></div>
-<p>レベル：<b id="pLevel"></b></p>
-<p>経験値：<b id="pExp"></b></p>
-<p>COIN：<b id="pCoins"></b></p>
-<p>冒険クリア：<b id="pExplore"></b>回</p>
-</section>
-
-<section id="equipment" class="panel">
-<h2>👕 装備・着せ替え</h2>
-<div class="avatarbox">
-<div id="equipAvatar"></div>
-<p>現在のキャラクター</p>
+<h3>冒険者メニュー</h3>
+<button onclick="page('adventure')">冒険に出発する</button>
+<button onclick="page('quest')">クエストを見る</button>
+<button onclick="page('shop')">ショップへ行く</button>
 </div>
-<h3>装備スロット</h3>
-<div id="equipSlots"></div>
-<hr>
-<h3>持っている装備</h3>
-<div id="equipList" class="cards"></div>
-</section>
-
-<section id="shop" class="panel">
-<h2>🛍 ショップ</h2>
-<p class="muted">購入した商品は持ち物に追加されるよ。</p>
-<div id="shopList" class="cards"></div>
-</section>
-
-<section id="inventory" class="panel">
-<h2>🎒 持ち物</h2>
-<div id="inventoryList" class="cards"></div>
-</section>
-
-<section id="adventure" class="panel">
-<h2>🗺️ 冒険マップ</h2>
-<p>行きたい場所を自分で選択しよう！</p>
-<div class="cards">
- <div class="card"><h3>🌳 はじまりの森</h3><p>初心者向けの森。</p><button onclick="start('forest')">森へ行く</button></div>
- <div class="card"><h3>⛰️ 岩山</h3><p>強い敵がいるらしい。</p><button onclick="start('mountain')">岩山へ行く</button></div>
- <div class="card"><h3>🏛️ 古い遺跡</h3><p>お宝が眠っている。</p><button onclick="start('ruins')">遺跡へ行く</button></div>
+<div class="panel">
+<h2>お知らせ</h2>
+<p id="message">こたどんWORLDへようこそ！</p>
 </div>
-<hr>
-<div id="adventureGame"><p class="muted">冒険先を選ぶと、ここにマップが表示されるよ。</p></div>
 </section>
 
-<section id="casino" class="panel">
-<h2>🎰 こたどんカジノ</h2>
-<p>チケット不要！COINを直接使って遊ぼう。</p>
-<label>賭けるCOIN</label>
-<select id="bet">
-<option value="100">100 COIN</option>
-<option value="500">500 COIN</option>
-<option value="1000">1,000 COIN</option>
-<option value="2500">2,500 COIN</option>
-<option value="5000">5,000 COIN</option>
-</select>
-<div class="cards" style="margin-top:12px">
- <div class="card"><h3>🎰 スロット</h3><p>絵柄をそろえよう！</p><button onclick="slot()">遊ぶ</button></div>
- <div class="card"><h3>🎯 ルーレット</h3><p>赤か黒を選ぼう！</p><select id="rouletteChoice"><option value="red">赤</option><option value="black">黒</option></select><button onclick="roulette()">遊ぶ</button></div>
- <div class="card"><h3>🃏 ブラックジャック</h3><p>21に近づけよう！</p><button onclick="blackjack()">カードを引く</button></div>
+<section id="adventure" class="hidden">
+<div class="panel">
+<h2>冒険エリア</h2>
+<p>行きたい場所を選択しよう。</p>
+<div class="card">
+<h3>はじまりの森</h3>
+<p>初心者向け。スライムや森のコウモリが出現する。</p>
+<button onclick="startBattle('forest')">森を探索する</button>
 </div>
-<hr>
-<div class="log" id="casinoLog">カジノへようこそ！ゲームを選んでね。</div>
+<div class="card">
+<h3>岩山の洞窟</h3>
+<p>少し強い敵が出現する。準備をしてから挑もう。</p>
+<button onclick="startBattle('cave')">洞窟を探索する</button>
+</div>
+<div class="card">
+<h3>古代遺跡</h3>
+<p>強敵が待ち受ける危険な場所。</p>
+<button onclick="startBattle('ruins')">遺跡を探索する</button>
+</div>
+</div>
+<div id="battle" class="panel hidden">
+<h2>バトル</h2>
+<div class="pixel-scene" id="battleScene">
+<div class="sprite hero"></div>
+<div class="sprite enemy slime" id="enemySprite"></div>
+<div class="scene-label" id="areaName"></div>
+</div>
+<h3 id="enemyName">スライム</h3>
+<div>敵HP：<span id="enemyHpText"></span></div>
+<div class="bar"><span id="enemyHpBar"></span></div>
+<div class="card">
+<b>冒険者</b>
+<div>HP：<span id="battleHp"></span></div>
+<div class="bar"><span id="battleHpBar"></span></div>
+<div>MP：<span id="battleMp"></span></div>
+</div>
+<div id="battleMessage" class="card">敵が現れた！</div>
+<div>
+<button onclick="attack()">攻撃</button>
+<button onclick="spell()">魔法</button>
+<button onclick="usePotionBattle()">アイテム</button>
+<button onclick="runAway()">逃げる</button>
+</div>
+</div>
 </section>
 
-<section id="quest" class="panel">
-<h2>📜 クエスト</h2>
+<section id="quest" class="hidden">
+<div class="panel">
+<h2>クエスト</h2>
+<p>クエストを選んで受注しよう。条件を達成したら報酬を受け取れる。</p>
 <div id="questList"></div>
+<h3>受注中のクエスト</h3>
+<div id="activeQuests"></div>
+</div>
+</section>
+
+<section id="shop" class="hidden">
+<div class="panel">
+<h2>ショップ</h2>
+<p>所持COIN：<b class="gold" id="shopCoin"></b></p>
+<div id="shopCategories"></div>
+<div id="shopItems"></div>
+</div>
+</section>
+
+<section id="inventory" class="hidden">
+<div class="panel">
+<h2>持ち物</h2>
+<div id="inventoryItems"></div>
+<h2>装備中</h2>
+<div id="equipment"></div>
+</div>
+</section>
+
+<section id="bestiary" class="hidden">
+<div class="panel">
+<h2>モンスター図鑑</h2>
+<p>倒したモンスターが記録される。</p>
+<div id="bestiaryList"></div>
+</div>
+</section>
+
+<section id="profile" class="hidden">
+<div class="panel">
+<h2>冒険者ステータス</h2>
+<div id="profileData"></div>
+</div>
 </section>
 </main>
-<footer>こたどんWORLD · PIXEL GAME</footer>
+<footer>こたどんWORLD - Pixel Adventure</footer>
 
 <script>
-const LIFF_ID="ここにLIFF_IDを設定";
-const KEY="kotadon_world_v05";
-const today=()=>new Date().toLocaleDateString("sv-SE");
-const initial={
-coins:100,level:1,exp:0,lastLogin:"",streak:0,
-inventory:[],equipped:{head:null,body:null,feet:null,accessory:null},
-explores:0,casinoPlays:0,questClaimed:{}
+const LIFF_ID = "ここにLIFF_IDを設定";
+const KEY = "kotadon_world_v06";
+
+const initial = {
+coin:100,level:1,exp:0,hp:100,maxHp:100,mp:20,maxMp:20,
+inventory:["木の剣","薬草"],
+equipment:{weapon:"",armor:"",shield:"",accessory:""},
+quests:[],completed:[],
+kills:{},totalKills:0
 };
-let d;
+
+let data;
 try{
- d={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")};
- d.equipped={...initial.equipped,...d.equipped};
- d.inventory=d.inventory||[];
- d.questClaimed=d.questClaimed||{};
-}catch(e){d={...initial};}
-let playerName="冒険者";
-const items=[
-{id:"cap",name:"草のぼうし",type:"head",price:100,color:"#66ad54"},
-{id:"crown",name:"金の王冠",type:"head",price:500,color:"#e8c44f"},
-{id:"hoodie",name:"青いパーカー",type:"body",price:200,color:"#438bd1"},
-{id:"armor",name:"冒険者の服",type:"body",price:350,color:"#a5a5b9"},
-{id:"shoes",name:"冒険ブーツ",type:"feet",price:150,color:"#98613d"},
-{id:"charm",name:"星のアクセサリー",type:"accessory",price:250,color:"#f5df72"},
-{id:"potion",name:"回復ポーション",type:"item",price:80,color:"#e76c83"}
-];
-function save(){localStorage.setItem(KEY,JSON.stringify(d));render();}
-function page(id,b){
- document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");render();
+ data=JSON.parse(localStorage.getItem(KEY))||initial;
+}catch(e){data=initial}
+
+let currentEnemy=null;
+let currentArea="forest";
+let shopCategory="武器";
+
+const shop={
+"武器":[
+["木の剣",80,"weapon",5],["鉄の剣",250,"weapon",12],["騎士の剣",700,"weapon",22],
+["炎の剣",1500,"weapon",35]
+],
+"防具":[
+["旅人の服",100,"armor",5],["鉄の鎧",350,"armor",15],["騎士の鎧",900,"armor",30]
+],
+"盾":[
+["木の盾",100,"shield",5],["鉄の盾",400,"shield",15],["騎士の盾",1000,"shield",25]
+],
+"アクセサリー":[
+["力の指輪",300,"accessory",5],["守りの首飾り",500,"accessory",10]
+],
+"アイテム":[
+["薬草",40,"item",30],["上薬草",120,"item",70],["魔力の水",100,"item",20],["復活の葉",250,"item",1]
+],
+"素材":[
+["モンスターの牙",80,"material",1],["森の結晶",150,"material",1],["古代コイン",500,"material",1]
+],
+"レアアイテム":[
+["星の宝石",1200,"rare",1],["古代の秘宝",3000,"rare",1]
+]
+};
+
+const enemies={
+forest:[
+{name:"スライム",hp:30,atk:7,exp:15,coin:20,type:"slime",drop:"薬草"},
+{name:"森のコウモリ",hp:40,atk:9,exp:20,coin:25,type:"bat",drop:"モンスターの牙"},
+{name:"キノコ兵士",hp:55,atk:12,exp:30,coin:35,type:"enemy",drop:"森の結晶"}
+],
+cave:[
+{name:"洞窟ゴーレム",hp:100,atk:18,exp:60,coin:80,type:"golem",drop:"モンスターの牙"},
+{name:"闇のスライム",hp:80,atk:15,exp:45,coin:60,type:"slime",drop:"薬草"}
+],
+ruins:[
+{name:"古代の守護者",hp:180,atk:25,exp:120,coin:180,type:"golem",drop:"古代コイン"},
+{name:"遺跡の魔物",hp:130,atk:22,exp:90,coin:120,type:"bat",drop:"星の宝石"}
+]
+};
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderStats();
 }
-function addExp(n){
- d.exp+=n;
- while(d.exp>=d.level*100){d.exp-=d.level*100;d.level++;alert("レベルアップ！ Lv."+d.level);}
+function page(id){
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="quest")renderQuests();
+ if(id==="shop")renderShop();
+ if(id==="inventory")renderInventory();
+ if(id==="bestiary")renderBestiary();
+ if(id==="profile")renderProfile();
 }
-function login(){
- if(d.lastLogin===today())return alert("今日は受け取り済み！");
- const y=new Date();y.setDate(y.getDate()-1);
- d.streak=d.lastLogin===y.toLocaleDateString("sv-SE")?d.streak+1:1;
- const reward=[100,150,200,250,300,350,400][Math.min(d.streak,7)-1];
- d.coins+=reward;d.lastLogin=today();
- alert(d.streak+"日目！ "+reward+" COIN獲得！");
+function renderStats(){
+ document.getElementById("level").textContent=data.level;
+ document.getElementById("coin").textContent=data.coin;
+ document.getElementById("hp").textContent=data.hp+"/"+data.maxHp;
+ document.getElementById("mp").textContent=data.mp+"/"+data.maxMp;
+ document.getElementById("hpbar").style.width=(data.hp/data.maxHp*100)+"%";
+ document.getElementById("mpbar").style.width=(data.mp/data.maxMp*100)+"%";
+}
+function say(t){document.getElementById("message").textContent=t}
+function battleSay(t){document.getElementById("battleMessage").textContent=t}
+
+function startBattle(area){
+ currentArea=area;
+ const list=enemies[area];
+ const e=list[Math.floor(Math.random()*list.length)];
+ currentEnemy={...e,maxHp:e.hp};
+ document.getElementById("battle").classList.remove("hidden");
+ document.getElementById("areaName").textContent=
+ area==="forest"?"はじまりの森":area==="cave"?"岩山の洞窟":"古代遺跡";
+ document.getElementById("enemyName").textContent=e.name;
+ document.getElementById("enemySprite").className="sprite enemy "+e.type;
+ battleSay(e.name+"が現れた！");
+ updateBattle();
+}
+function updateBattle(){
+ if(!currentEnemy)return;
+ document.getElementById("enemyHpText").textContent=currentEnemy.hp+"/"+currentEnemy.maxHp;
+ document.getElementById("enemyHpBar").style.width=Math.max(0,currentEnemy.hp/currentEnemy.maxHp*100)+"%";
+ document.getElementById("battleHp").textContent=data.hp+"/"+data.maxHp;
+ document.getElementById("battleHpBar").style.width=data.hp/data.maxHp*100+"%";
+ document.getElementById("battleMp").textContent=data.mp+"/"+data.maxMp;
+ renderStats();
+}
+function playerAttackPower(){
+ const w=data.equipment.weapon;
+ const found=Object.values(shop).flat().find(x=>x[0]===w);
+ return 10+(found?found[3]:0)+(data.level-1)*2;
+}
+function attack(){
+ if(!currentEnemy)return;
+ const damage=playerAttackPower()+Math.floor(Math.random()*6);
+ currentEnemy.hp-=damage;
+ if(currentEnemy.hp<=0){winBattle();return}
+ battleSay("攻撃！ "+damage+"ダメージ！");
+ enemyTurn();
+}
+function spell(){
+ if(!currentEnemy)return;
+ if(data.mp<5){battleSay("MPが足りない！");return}
+ data.mp-=5;
+ const damage=25+data.level*4;
+ currentEnemy.hp-=damage;
+ if(currentEnemy.hp<=0){winBattle();return}
+ battleSay("魔法攻撃！ "+damage+"ダメージ！");
+ enemyTurn();
+}
+function enemyTurn(){
+ if(!currentEnemy)return;
+ const armor=Object.values(shop).flat().find(x=>x[0]===data.equipment.armor);
+ const shield=Object.values(shop).flat().find(x=>x[0]===data.equipment.shield);
+ const defense=(armor?armor[3]:0)+(shield?shield[3]:0);
+ const damage=Math.max(1,currentEnemy.atk+Math.floor(Math.random()*4)-defense);
+ data.hp=Math.max(0,data.hp-damage);
+ if(data.hp<=0){
+  data.hp=1;
+  data.coin=Math.max(0,data.coin-10);
+  battleSay("力尽きてしまった……。町に戻された。COINを10失った。");
+  currentEnemy=null;
+  document.getElementById("battle").classList.add("hidden");
+  save();page("home");return;
+ }
+ battleSay("敵の攻撃！ "+damage+"ダメージを受けた！");
+ save();updateBattle();
+}
+function winBattle(){
+ const e=currentEnemy;
+ data.coin+=e.coin;
+ data.exp+=e.exp;
+ data.totalKills++;
+ data.kills[e.name]=(data.kills[e.name]||0)+1;
+ let extra="";
+ if(Math.random()<.35){
+  data.inventory.push(e.drop);
+  extra="\n"+e.drop+"を手に入れた！";
+ }
+ progressQuest("kill",1);
+ progressQuest("area_"+currentArea,1);
+ battleSay(e.name+"を倒した！\n"+e.exp+" EXP、"+e.coin+" COINを獲得！"+extra);
+ currentEnemy=null;
+ levelCheck();
  save();
+ updateBattle();
+ setTimeout(()=>{
+  document.getElementById("battle").classList.add("hidden");
+  say("モンスターを倒した！");
+ },1200);
 }
-function buy(id){
- const p=items.find(x=>x.id===id);
- if(d.inventory.some(x=>x.id===id))return alert("購入済み！");
- if(d.coins<p.price)return alert("COIN不足！");
- d.coins-=p.price;d.inventory.push({...p});
- alert(p.name+"を購入した！");
- save();
+function levelCheck(){
+ while(data.exp>=data.level*50){
+  data.exp-=data.level*50;
+  data.level++;
+  data.maxHp+=15;data.maxMp+=5;
+  data.hp=data.maxHp;data.mp=data.maxMp;
+  say("レベルアップ！ レベル"+data.level+"になった！");
+ }
 }
-function equip(id){
- const p=d.inventory.find(x=>x.id===id);
- if(!p||p.type==="item")return;
- d.equipped[p.type]=id;save();
+function runAway(){
+ if(!currentEnemy)return;
+ currentEnemy=null;
+ document.getElementById("battle").classList.add("hidden");
+ say("無事に逃げ切った！");
 }
-function unequip(type){d.equipped[type]=null;save();}
-function usePotion(){
- const i=d.inventory.findIndex(x=>x.id==="potion");
- if(i<0)return alert("ポーションを持っていないよ！");
- d.inventory.splice(i,1);addExp(10);
- alert("ポーションを使用！ EXPを10獲得！");
- save();
+function usePotionBattle(){
+ const i=data.inventory.indexOf("薬草");
+ const j=data.inventory.indexOf("上薬草");
+ if(i<0&&j<0){battleSay("回復アイテムがない！");return}
+ if(data.hp===data.maxHp){battleSay("HPは満タンだ！");return}
+ const idx=i>=0?i:j;
+ const item=data.inventory.splice(idx,1)[0];
+ data.hp=Math.min(data.maxHp,data.hp+(item==="薬草"?30:70));
+ battleSay(item+"を使った！");
+ save();updateBattle();
+ enemyTurn();
 }
-function avatar(){
- const get=t=>d.inventory.find(x=>x.id===d.equipped[t]);
- const head=get("head"),body=get("body"),feet=get("feet"),acc=get("accessory");
- return `<svg class="pixel" viewBox="0 0 64 80" shape-rendering="crispEdges">
- <rect x="20" y="7" width="24" height="22" fill="#efbd91"/>
- <rect x="20" y="3" width="24" height="7" fill="#543a2e"/>
- <rect x="24" y="15" width="4" height="4" fill="#18201c"/>
- <rect x="37" y="15" width="4" height="4" fill="#18201c"/>
- <rect x="28" y="23" width="9" height="2" fill="#a35e51"/>
- ${head?`<rect x="15" y="3" width="34" height="7" fill="${head.color}"/><rect x="23" y="0" width="18" height="4" fill="${head.color}"/>`:""}
- <rect x="17" y="31" width="30" height="24" fill="${body?body.color:"#4b8b70"}"/>
- <rect x="9" y="33" width="8" height="21" fill="#efbd91"/>
- <rect x="47" y="33" width="8" height="21" fill="#efbd91"/>
- <rect x="17" y="55" width="12" height="17" fill="#394b75"/>
- <rect x="35" y="55" width="12" height="17" fill="#394b75"/>
- <rect x="14" y="71" width="16" height="6" fill="${feet?feet.color:"#493b32"}"/>
- <rect x="34" y="71" width="16" height="6" fill="${feet?feet.color:"#493b32"}"/>
- ${acc?`<rect x="43" y="28" width="5" height="5" fill="${acc.color}"/>`:""}
- </svg>`;
-}
-function render(){
- ["coins","level","exp"].forEach(k=>document.getElementById(k).textContent=d[k]);
- document.getElementById("homeAvatar").innerHTML=avatar();
- document.getElementById("profileAvatar").innerHTML=avatar();
- document.getElementById("equipAvatar").innerHTML=avatar();
- document.getElementById("playerName").textContent=playerName;
- document.getElementById("profileName").textContent=playerName;
- document.getElementById("pLevel").textContent=d.level;
- document.getElementById("pExp").textContent=d.exp;
- document.getElementById("pCoins").textContent=d.coins;
- document.getElementById("pExplore").textContent=d.explores;
- document.getElementById("loginText").textContent=d.lastLogin===today()?"本日は受け取り済み！":`次は${d.streak+1}日目のボーナス！`;
- renderShop();renderInventory();renderEquipment();renderQuests();
-}
-function renderShop(){
- document.getElementById("shopList").innerHTML=items.map(p=>{
- const owned=d.inventory.some(x=>x.id===p.id);
- return `<div class="card"><h3>${p.name}</h3><p class="price">${p.price} COIN</p><button ${owned?"disabled":""} onclick="buy('${p.id}')">${owned?"購入済み":"購入する"}</button></div>`;
+
+function renderQuests(){
+ const list=[
+ {id:"q1",name:"森の探索",desc:"森の敵を1体倒す",type:"area_forest",target:1,reward:100},
+ {id:"q2",name:"スライム退治",desc:"スライムを3体倒す",type:"kill_slime",target:3,reward:200},
+ {id:"q3",name:"買い物初心者",desc:"ショップでアイテムを1つ購入する",type:"buy",target:1,reward:50},
+ {id:"q4",name:"装備デビュー",desc:"装備を1つ身につける",type:"equip",target:1,reward:100},
+ {id:"q5",name:"冒険者への道",desc:"敵を5体倒す",type:"kill",target:5,reward:300}
+ ];
+ document.getElementById("questList").innerHTML=list.map(q=>{
+  const accepted=data.quests.some(x=>x.id===q.id)||data.completed.includes(q.id);
+  return `<div class="card"><b>${q.name}</b><p>${q.desc}</p><span class="gold">${q.reward} COIN</span><br>
+  ${data.completed.includes(q.id)?"達成済み":accepted?"受注済み":`<button onclick="acceptQuest('${q.id}')">受注する</button>`}</div>`;
  }).join("");
+ document.getElementById("activeQuests").innerHTML=data.quests.length?data.quests.map(q=>
+ `<div class="card"><b>${q.name}</b><p>進行度：${q.progress}/${q.target}</p>
+ <div class="bar"><span style="width:${q.progress/q.target*100}%"></span></div>
+ ${q.progress>=q.target?`<button onclick="claimQuest('${q.id}')">報酬を受け取る</button>`:"条件を達成しよう"}</div>`
+ ).join(""):"受注中のクエストはありません。";
+}
+function acceptQuest(id){
+ const defs={
+ q1:["森の探索","area_forest",1,100],
+ q2:["スライム退治","kill_slime",3,200],
+ q3:["買い物初心者","buy",1,50],
+ q4:["装備デビュー","equip",1,100],
+ q5:["冒険者への道","kill",5,300]
+ };
+ if(data.quests.length>=5){alert("同時に受注できるのは5件まで！");return}
+ if(data.completed.includes(id)||data.quests.some(x=>x.id===id))return;
+ const d=defs[id];
+ data.quests.push({id,name:d[0],type:d[1],target:d[2],reward:d[3],progress:0});
+ save();renderQuests();
+}
+function progressQuest(type,n){
+ data.quests.forEach(q=>{
+  if(q.type===type)q.progress=Math.min(q.target,q.progress+n);
+ });
+ if(type==="kill"){
+  data.quests.forEach(q=>{
+   if(q.type==="kill_slime"&&currentEnemy&&currentEnemy.name==="スライム"){
+    q.progress=Math.min(q.target,q.progress+n);
+   }
+  });
+ }
+}
+function claimQuest(id){
+ const q=data.quests.find(x=>x.id===id);
+ if(!q||q.progress<q.target)return;
+ data.coin+=q.reward;
+ data.completed.push(id);
+ data.quests=data.quests.filter(x=>x.id!==id);
+ save();renderQuests();
+ alert(q.reward+" COINを受け取った！");
+}
+
+function renderShop(){
+ document.getElementById("shopCoin").textContent=data.coin;
+ document.getElementById("shopCategories").innerHTML=Object.keys(shop).map(c=>
+ `<button onclick="shopCategory='${c}';renderShop()">${c}</button>`).join("");
+ document.getElementById("shopItems").innerHTML=shop[shopCategory].map(x=>
+ `<div class="card item-row"><div><b>${x[0]}</b><div class="small">${x[2]==="item"?"消費アイテム":x[2]==="material"?"素材":x[2]==="rare"?"レアアイテム":x[2]==="weapon"?"攻撃力+"+x[3]:x[2]==="armor"||x[2]==="shield"?"防御力+"+x[3]:"効果あり"}</div><span class="gold">${x[1]} COIN</span></div><button onclick="buyItem('${x[0]}')">購入</button></div>`
+ ).join("");
+}
+function buyItem(name){
+ const item=Object.values(shop).flat().find(x=>x[0]===name);
+ if(!item||data.coin<item[1]){alert("COINが足りない！");return}
+ data.coin-=item[1];
+ data.inventory.push(name);
+ progressQuest("buy",1);
+ save();renderShop();
 }
 function renderInventory(){
- document.getElementById("inventoryList").innerHTML=d.inventory.length?
- d.inventory.map(p=>`<div class="card"><h3>${p.name}</h3><p>${p.type==="item"?"使用アイテム":"装備アイテム"}</p>${p.type==="item"?`<button onclick="usePotion()">使用する</button>`:`<button onclick="equip('${p.id}')">装備する</button>`}</div>`).join("")
- :"<p>持ち物はまだ空だよ。ショップへ行こう！</p>";
+ document.getElementById("inventoryItems").innerHTML=data.inventory.length?data.inventory.map((name,i)=>{
+  const item=Object.values(shop).flat().find(x=>x[0]===name);
+  const type=item?item[2]:"item";
+  let action="";
+  if(["weapon","armor","shield","accessory"].includes(type)){
+   action=`<button onclick="equipItem(${i})">装備する</button>`;
+  }else if(type==="item"){
+   action=`<button onclick="useItem(${i})">使う</button>`;
+  }
+  return `<div class="card item-row"><b>${name}</b>${action}</div>`;
+ }).join(""):"持ち物はありません。";
+ document.getElementById("equipment").innerHTML=Object.entries(data.equipment).map(([slot,name])=>
+ `<div class="card">${slot}：${name||"なし"}</div>`).join("");
 }
-function renderEquipment(){
- const names={head:"帽子",body:"服",feet:"靴",accessory:"アクセサリー"};
- document.getElementById("equipSlots").innerHTML=Object.keys(names).map(t=>{
- const p=d.inventory.find(x=>x.id===d.equipped[t]);
- return `<div class="card" style="margin:6px 0">${names[t]}：${p?p.name:"未装備"} ${p?`<button onclick="unequip('${t}')">外す</button>`:""}</div>`;
- }).join("");
- document.getElementById("equipList").innerHTML=d.inventory.filter(x=>x.type!=="item").map(p=>
- `<div class="card">${p.name}<button onclick="equip('${p.id}')">装備する</button></div>`).join("")||"<p>装備アイテムがないよ。</p>";
+function equipItem(i){
+ const name=data.inventory[i];
+ const item=Object.values(shop).flat().find(x=>x[0]===name);
+ if(!item)return;
+ if(!["weapon","armor","shield","accessory"].includes(item[2]))return;
+ const old=data.equipment[item[2]];
+ data.equipment[item[2]]=name;
+ data.inventory.splice(i,1);
+ if(old)data.inventory.push(old);
+ progressQuest("equip",1);
+ save();renderInventory();
 }
-function renderQuests(){
- const q=[
- {id:"explore",name:"冒険者への第一歩",desc:"冒険を1回クリア",done:d.explores>=1},
- {id:"casino",name:"カジノに行こう",desc:"カジノで1回遊ぶ",done:d.casinoPlays>=1},
- {id:"equip",name:"おしゃれをしよう",desc:"装備を1つ持つ",done:Object.values(d.equipped).some(Boolean)}
- ];
- document.getElementById("questList").innerHTML=q.map(x=>`
- <div class="card" style="margin-bottom:10px"><h3>${x.name}</h3><p>${x.desc}</p>
- <button ${!x.done||d.questClaimed[x.id]?"disabled":""} onclick="claim('${x.id}')">${d.questClaimed[x.id]?"受取済み":x.done?"100 COINを受け取る":"挑戦中"}</button></div>`).join("");
-}
-function claim(id){
- if(d.questClaimed[id])return;
- const done={explore:d.explores>=1,casino:d.casinoPlays>=1,equip:Object.values(d.equipped).some(Boolean)};
- if(!done[id])return;
- d.questClaimed[id]=true;d.coins+=100;alert("100 COIN獲得！");save();
-}
-let adventure=null;
-const places={
- forest:{name:"はじまりの森",enemy:"森のスライム",hp:30,reward:80,exp:30},
- mountain:{name:"岩山",enemy:"岩ゴーレム",hp:60,reward:150,exp:55},
- ruins:{name:"古い遺跡",enemy:"遺跡の守護者",hp:80,reward:220,exp:75}
-};
-function start(id){
- adventure={...places[id],hp:places[id].hp,step:"start",place:id};
- adventureView();
-}
-function adventureView(){
- const a=adventure,el=document.getElementById("adventureGame");
- const scenery=a.place;
- el.innerHTML=`<div class="scene ${scenery}">
- <div class="sun"></div><div class="sceneTitle">${a.name}</div>
- <div class="tree" style="left:10%">🌲</div><div class="tree" style="left:75%">🌳</div>
- <div class="sceneChar">🧍</div></div>`+
- (a.step==="start"?`<div class="log">${a.name}に到着した！どうする？</div>
- <div class="choice"><button onclick="exploreAction('search')">周りを調べる</button><button onclick="exploreAction('fight')">先へ進む</button><button onclick="exploreAction('leave')">帰る</button></div>`:
- a.step==="enemy"?`<h3>⚔️ ${a.enemy}</h3><p>敵HP：${a.hp}</p><div class="hp"><div style="width:${Math.max(0,a.hp/places[scenery].hp*100)}%"></div></div>
- <div class="choice"><button onclick="exploreAction('attack')">攻撃する</button><button onclick="exploreAction('potion')">ポーションを使う</button><button onclick="exploreAction('escape')">逃げる</button></div>`:
- `<div class="log">${a.message}</div><button onclick="adventure=null;el.innerHTML='行き先を選んでね。';">マップに戻る</button>`);
-}
-function exploreAction(action){
- const a=adventure;if(!a)return;
- if(action==="leave"||action==="escape"){a.step="end";a.message="冒険を終了した。";adventureView();return;}
- if(action==="search"){
- if(Math.random()<.5){d.coins+=30;a.message="草むらから30 COINを発見！";}
- else{d.inventory.push({...items.find(x=>x.id==="potion")});a.message="回復ポーションを発見！";}
- a.step="end";save();adventureView();return;
+function useItem(i){
+ const name=data.inventory[i];
+ if(name==="薬草"||name==="上薬草"){
+  data.hp=Math.min(data.maxHp,data.hp+(name==="薬草"?30:70));
+ }else if(name==="魔力の水"){
+  data.mp=Math.min(data.maxMp,data.mp+20);
+ }else if(name==="復活の葉"){
+  data.hp=data.maxHp;
+ }else{
+  alert("このアイテムはまだ使えない。");return;
  }
- if(action==="fight"){a.step="enemy";adventureView();return;}
- if(action==="potion"){
- const i=d.inventory.findIndex(x=>x.id==="potion");
- if(i<0)return alert("ポーションがないよ！");
- d.inventory.splice(i,1);a.hp=Math.max(0,a.hp-20);
- }else if(action==="attack"){a.hp-=20;}
- if(a.hp<=0){
- d.coins+=a.reward;addExp(a.exp);d.explores++;
- a.step="end";a.message=`敵を倒した！ ${a.reward} COINとEXP ${a.exp}を獲得！`;
- save();adventureView();return;
- }
- a.message="敵が反撃してきた！";adventureView();
+ data.inventory.splice(i,1);
+ save();renderInventory();
 }
-function getBet(){
- const b=Number(document.getElementById("bet").value);
- if(!Number.isSafeInteger(b)||b<=0||d.coins<b){alert("COINが足りないよ！");return null;}
- d.coins-=b;return b;
+function renderBestiary(){
+ const names=Object.keys(data.kills);
+ document.getElementById("bestiaryList").innerHTML=names.length?names.map(n=>
+ `<div class="card"><b>${n}</b><p>討伐数：${data.kills[n]}体</p></div>`
+ ).join(""):"まだモンスターを倒していません。";
 }
-function casinoResult(text){document.getElementById("casinoLog").textContent=text;d.casinoPlays++;save();}
-function slot(){
- const b=getBet();if(!b)return;
- const symbols=["🍒","⭐","💎","7️⃣"];
- const r=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);
- let win=0;
- if(r.every(x=>x===r[0]))win=b*5;
- else if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2])win=b*2;
- d.coins+=win;
- casinoResult(r.join("　")+" / "+(win?"大当たり！ "+win+" COIN獲得！":"残念！今回ははずれ。"));
+function renderProfile(){
+ document.getElementById("profileData").innerHTML=`
+ <div class="card">レベル：${data.level}</div>
+ <div class="card">経験値：${data.exp}/${data.level*50}</div>
+ <div class="card">COIN：${data.coin}</div>
+ <div class="card">HP：${data.hp}/${data.maxHp}</div>
+ <div class="card">MP：${data.mp}/${data.maxMp}</div>
+ <div class="card">討伐数：${data.totalKills}</div>
+ <div class="card">受注中クエスト：${data.quests.length}件</div>`;
 }
-function roulette(){
- const b=getBet();if(!b)return;
- const result=Math.random()<.5?"red":"black";
- const pick=document.getElementById("rouletteChoice").value;
- const win=result===pick?b*2:0;
- d.coins+=win;
- casinoResult("ルーレットの結果："+(result==="red"?"🔴 赤":"⚫ 黒")+" / "+(win?"的中！ "+win+" COIN獲得！":"はずれ！"));
+renderStats();
+page("home");
+
+if(LIFF_ID!=="ここにLIFF_IDを設定"){
+ liff.init({liffId:LIFF_ID}).then(()=>{
+  if(!liff.isLoggedIn())liff.login();
+ }).catch(console.error);
 }
-function blackjack(){
- const b=getBet();if(!b)return;
- const draw=()=>Math.floor(Math.random()*10)+1;
- const player=draw()+draw(),dealer=draw()+draw();
- let win=0;
- if(player<=21&&(dealer>21||player>dealer))win=b*2;
- else if(player===dealer)win=b;
- d.coins+=win;
- casinoResult("あなた："+player+" / ディーラー："+dealer+" / "+(win>b?"勝利！":win===b?"引き分け。":"負け！")+(win?" 戻り："+win+" COIN":""));
-}
-async function initLiff(){
- if(LIFF_ID==="ここにLIFF_IDを設定")return;
- try{
- await liff.init({liffId:LIFF_ID});
- if(liff.isLoggedIn()){
- const p=await liff.getProfile();
- playerName=p.displayName||"冒険者";
- document.getElementById("lineStatus").textContent="LINE接続中";
- render();
- }
- }catch(e){document.getElementById("lineStatus").textContent="プレビュー";}
-}
-render();
-initLiff();
 </script>
 </body>
 </html>
