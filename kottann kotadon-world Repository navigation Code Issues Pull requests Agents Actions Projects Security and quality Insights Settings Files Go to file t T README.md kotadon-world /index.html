@@ -2,100 +2,153 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>こたどんWORLD</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #102b24;
-      color: white;
-      font-family: sans-serif;
-      text-align: center;
-    }
-    header {
-      padding: 28px 15px;
-      background: #174b38;
-      border-bottom: 4px solid #8adf78;
-    }
-    h1 { color: #b5ff91; font-size: 32px; }
-    main { max-width: 650px; margin: auto; padding: 20px; }
-    .mascot { font-size: 90px; margin: 15px; }
-    .card {
-      background: #20533e;
-      border: 2px solid #83d978;
-      border-radius: 14px;
-      padding: 18px;
-      margin: 15px 0;
-    }
-    button {
-      background: #b5ff91;
-      color: #173626;
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 20px;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:active { transform: scale(.96); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こたどんWORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10251e;color:#fff;font-family:sans-serif}
+header{background:#174b38;padding:22px;text-align:center;border-bottom:3px solid #9be58b}
+h1{color:#baff9c;margin:5px}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#20513d;border:1px solid #75c98a;border-radius:15px;padding:17px;margin:14px 0}
+.mascot{text-align:center;font-size:75px}
+button{background:#baff9c;color:#173626;border:0;padding:12px 17px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.4}
+input{padding:12px;border-radius:8px;border:0;width:65%}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff33;padding:10px 0;gap:10px}
+.small{color:#c8e6d3;font-size:13px}
+#message{white-space:pre-line;line-height:1.7}
+</style>
 </head>
 <body>
-  <header>
-    <h1>🌍 こたどんWORLD</h1>
-    <p>あそぶ・集める・冒険する！</p>
-  </header>
+<header>
+<h1>🌍 こたどんWORLD</h1>
+<p>みんなで遊ぶゲームワールド！</p>
+</header>
+<main>
+<div class="mascot">👻</div>
+<h2 style="text-align:center">こたどんWORLDへようこそ！</h2>
 
-  <main>
-    <div class="mascot">👻</div>
-    <h2>ようこそ！こたどんWORLDへ！</h2>
+<div class="card">
+<h2>🪙 COIN残高</h2>
+<h1 id="coins">100 COIN</h1>
+<p class="small">あなたの持っている通貨だよ！</p>
+</div>
 
-    <div class="card">
-      <h2>🪙 COIN</h2>
-      <p id="coins">100 COIN</p>
-      <button onclick="bonus()">ログインボーナス</button>
-    </div>
+<div class="card">
+<h2>📅 ログインボーナス</h2>
+<p>1日1回、100 COINゲット！</p>
+<button id="loginButton" onclick="login()">ログインする</button>
+<p id="loginInfo"></p>
+</div>
 
-    <div class="card">
-      <h2>🎮 ゲームセンター</h2>
-      <p>これからたくさんのゲームが登場するよ！</p>
-      <button onclick="play()">数字当てゲーム</button>
-      <p id="result"></p>
-    </div>
+<div class="card">
+<h2>🛍️ ショップ</h2>
+<div id="shop"></div>
+</div>
 
-    <div class="card">
-      <h2>🛍️ ショップ</h2>
-      <p>アイテムを集めて自分だけの世界を作ろう！</p>
-    </div>
-  </main>
+<div class="card">
+<h2>🎒 アイテムボックス</h2>
+<div id="inventory"></div>
+</div>
 
-  <script>
-    let coins = Number(localStorage.getItem("kotadonCoins") || 100);
-    function showCoins() {
-      document.getElementById("coins").textContent = coins + " COIN";
-    }
-    function bonus() {
-      coins += 10;
-      localStorage.setItem("kotadonCoins", coins);
-      showCoins();
-      alert("10 COINゲット！");
-    }
-    function play() {
-      const answer = Math.floor(Math.random() * 5) + 1;
-      const guess = prompt("1〜5の数字を当ててね！");
-      if (guess === null) return;
-      if (Number(guess) === answer) {
-        coins += 20;
-        localStorage.setItem("kotadonCoins", coins);
-        document.getElementById("result").textContent = "正解！20 COINゲット！";
-      } else {
-        document.getElementById("result").textContent = "残念！答えは " + answer + " だったよ！";
-      }
-      showCoins();
-    }
-    showCoins();
-  </script>
+<div class="card">
+<h2>🤖 こたどんに話しかける</h2>
+<p class="small">コマンドを入力してみよう！</p>
+<input id="command" placeholder="例：残高">
+<button onclick="sendCommand()">送信</button>
+<p id="message">こたどん：こんにちは！「ヘルプ」と入力してね！</p>
+</div>
+
+<div class="card">
+<h2>📖 コマンド一覧</h2>
+<p>ログイン / 残高 / ショップ / プロフィール / ゲーム / ヘルプ</p>
+</div>
+</main>
+
+<script>
+const today=()=>new Date().toLocaleDateString('sv-SE');
+let coins=Number(localStorage.getItem('kw_coins')??100);
+let inventory=JSON.parse(localStorage.getItem('kw_items')||'[]');
+let lastLogin=localStorage.getItem('kw_login')||'';
+
+const products=[
+{name:'🌱 草の帽子',price:50},
+{name:'⭐ 星のバッジ',price:100},
+{name:'👑 王冠',price:300},
+{name:'🐟 おさかな',price:80}
+];
+
+function save(){
+localStorage.setItem('kw_coins',coins);
+localStorage.setItem('kw_items',JSON.stringify(inventory));
+document.getElementById('coins').textContent=coins+' COIN';
+renderShop();
+renderInventory();
+updateLogin();
+}
+
+function login(){
+if(lastLogin===today()){
+say('こたどん：今日はもうログイン済みだよ！また明日来てね！');
+return;
+}
+coins+=100;
+lastLogin=today();
+localStorage.setItem('kw_login',lastLogin);
+save();
+say('こたどん：ログイン成功！🎉\n100 COINプレゼント！');
+}
+
+function updateLogin(){
+const done=lastLogin===today();
+document.getElementById('loginButton').disabled=done;
+document.getElementById('loginButton').textContent=done?'ログイン済み！':'ログインする';
+document.getElementById('loginInfo').textContent=done?'今日のボーナスは受け取り済み！':'今日のボーナスはまだだよ！';
+}
+
+function renderShop(){
+document.getElementById('shop').innerHTML=products.map((p,i)=>
+`<div class="item"><span>${p.name}<br>${p.price} COIN</span><button onclick="buy(${i})">購入</button></div>`
+).join('');
+}
+
+function buy(i){
+const p=products[i];
+if(coins<p.price){say('こたどん：COINが足りないよ！');return;}
+coins-=p.price;
+inventory.push(p.name);
+save();
+say('こたどん：'+p.name+'を購入したよ！');
+}
+
+function renderInventory(){
+document.getElementById('inventory').textContent=
+inventory.length?inventory.join(' / '):'まだアイテムを持っていないよ！';
+}
+
+function say(t){
+document.getElementById('message').textContent=t;
+}
+
+function sendCommand(){
+const c=document.getElementById('command').value.trim();
+if(!c)return;
+if(c==='ログイン')login();
+else if(c==='残高')say('こたどん：現在 '+coins+' COIN 持っているよ！');
+else if(c==='ショップ'){renderShop();say('こたどん：下のショップを見てね！');}
+else if(c==='プロフィール')say('こたどん：あなたのCOINは'+coins+'だよ！所持品は'+inventory.length+'個！');
+else if(c==='ゲーム')say('こたどん：ゲームは次のアップデートで追加するよ！');
+else if(c==='ヘルプ')say('こたどん：使えるコマンド\nログイン\n残高\nショップ\nプロフィール\nゲーム\nヘルプ');
+else say('こたどん：その言葉はまだわからないよ！「ヘルプ」で確認してね！');
+document.getElementById('command').value='';
+}
+document.getElementById('command').addEventListener('keydown',e=>{
+if(e.key==='Enter')sendCommand();
+});
+save();
+</script>
 </body>
 </html>
+
