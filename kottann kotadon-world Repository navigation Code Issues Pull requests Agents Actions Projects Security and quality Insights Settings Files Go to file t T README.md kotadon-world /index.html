@@ -86,6 +86,23 @@ body.exploring header,body.exploring footer{display:none}
 #toast{position:fixed;left:12px;right:12px;bottom:100px;max-width:440px;margin:auto;background:#0b1220;border:2px solid var(--gold);border-radius:10px;padding:12px;text-align:center;z-index:200;white-space:pre-line;pointer-events:none}
 .kota{width:64px;height:64px;shape-rendering:crispEdges;flex:none;image-rendering:pixelated}
 .cardFace{display:inline-block;background:#f5f7fb;color:#101827;border-radius:6px;padding:8px 10px;margin:2px;font-weight:700}
+.pond{height:110px;background:#2a6f9e;border:3px solid #5b3b24;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+#float{width:16px;height:24px;background:linear-gradient(#ef7777 50%,#fff 50%);border-radius:8px}
+#float.bite{animation:bite .2s infinite alternate}
+@keyframes bite{to{transform:translateY(16px)}}
+.mine{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mine button{padding:4px;min-height:52px;background:#5a5058}
+.mine button.ore{background:#5b7596}.mine button.gem{background:#795b28}.mine button.empty{background:#121e30}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:200px;margin-bottom:6px}
+.lanes>div{position:relative;overflow:hidden;background:#0b1220;border-radius:8px}
+.lanes>div:after{content:"";position:absolute;top:85%;left:0;right:0;border-top:3px solid var(--gold)}
+.lanes i{position:absolute;left:12%;width:76%;height:16px;margin-top:-8px;background:var(--blue);border-radius:6px;z-index:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid3 button{min-height:60px;touch-action:none;user-select:none;-webkit-user-select:none}
+.track{position:relative;height:46px;background:#365d43;border-right:4px solid #fff;margin:4px 0}
+.track span{position:absolute;left:0;top:3px}
+.track svg{width:40px;height:40px}
+#miniGameArea{scroll-margin-bottom:96px}
 </style>
 </head>
 <body>
@@ -205,6 +222,10 @@ body.exploring header,body.exploring footer{display:none}
   <div class="card"><h3>数字当てゲーム</h3><p>1〜5の数字を当てよう。</p><button onclick="numberGame()">挑戦する</button></div>
   <div class="card"><h3>反射神経チャレンジ</h3><p>ボタンが表示されたらすぐ押そう。</p><button onclick="reactionGame()">挑戦する</button></div>
   <div class="card"><h3>神経衰弱</h3><p>同じカードを揃えよう。</p><button onclick="memoryGame()">挑戦する</button></div>
+  <div class="card"><h3>釣り堀</h3><p>ウキが沈んだら引き上げよう。</p><button onclick="fishingGame()">挑戦する</button></div>
+  <div class="card"><h3>採掘場</h3><p>8回掘って鉱石と原石を探そう。</p><button onclick="miningGame()">挑戦する</button></div>
+  <div class="card"><h3>リズムステージ</h3><p>流れる合図に合わせて押そう。</p><button onclick="rhythmGame()">挑戦する</button></div>
+  <div class="card"><h3>モンスターレース</h3><p>1着を予想しよう。</p><button onclick="raceGame()">挑戦する</button></div>
   <div id="miniGameArea"></div>
  </div>
 </section>
@@ -283,7 +304,7 @@ function renderCharacter(type){
 const initialData={
  name:"ゲスト冒険者",avatar:"",lineUserId:"",character:"hero",
  coin:100,totalEarned:0,level:1,exp:0,hp:100,maxHp:100,mp:20,maxMp:20,
- inventory:["やくそう"],gear:{weapon:"",armor:""},kills:{},totalKills:0,
+ inventory:["回復薬"],gear:{weapon:"",armor:""},kills:{},totalKills:0,
  quests:[],completed:[],lastLogin:"",streak:0,discovered:[],
  achievements:[],bestReaction:null,memoryBest:null
 };
@@ -322,6 +343,7 @@ function show(id){
  const navMap={home:0,adventure:1,casino:2,shop:3,menu:4};
  if(navMap[id]!==undefined)document.querySelectorAll("#bottomNav button")[navMap[id]].classList.add("selected");
  held=null;
+ startMini();$("miniGameArea").innerHTML="";
  document.body.classList.toggle("exploring",id==="adventure"&&!!field);
  if(id==="casino"&&d.bj)drawBlackjack();
  if(id==="shop")drawShop();
@@ -727,7 +749,7 @@ function buy(i){
 }
 
 /* 持ち物・装備 */
-const materials={"森の薬草":10,"鉄鉱石":25,"古代の欠片":60,"星のしずく":100};
+const materials={"小魚":5,"虹色の魚":30,"ぬしの魚":100,"宝石の原石":80,"森の薬草":10,"鉄鉱石":25,"古代の欠片":60,"星のしずく":100};
 const equipSlot={"ひのきの棒":"weapon","鉄の剣":"weapon","かわのよろい":"armor","鉄の鎧":"armor"};
 function drawInventory(){
  $("inventory").innerHTML=d.inventory.length?d.inventory.map((name,i)=>`<div class="card row"><b>${name}</b><div>${name==="回復薬"||name==="魔力の水"?`<button onclick="useItem(${i})">使う</button>`:""}${equipSlot[name]?`<button onclick="equip(${i})">装備</button>`:""}${materials[name]?`<button onclick="sell(${i})">${materials[name]} COINで売る</button>`:""}</div></div>`).join(""):"持ち物はありません。";
@@ -884,6 +906,7 @@ function stand(){
 
 /* ミニゲーム */
 function numberGame(){
+ startMini();
  const answer=Math.floor(Math.random()*5)+1,guess=Number(prompt("1〜5の数字を入力してください。"));
  if(!Number.isInteger(guess)||guess<1||guess>5)return;
  if(guess===answer){d.coin+=20;d.totalEarned+=20;alert("正解！20 COIN獲得！")}
@@ -891,6 +914,7 @@ function numberGame(){
  save();
 }
 function reactionGame(){
+ startMini();
  const area=$("miniGameArea");
  area.innerHTML='<div class="card"><p>準備してね。表示が変わったら押そう。</p><button id="reactionBtn" disabled>待機中</button></div>';
  const btn=$("reactionBtn");let active=false,start=0;
@@ -904,6 +928,7 @@ function reactionGame(){
  setTimeout(()=>{if(!btn.isConnected)return;active=true;start=Date.now();btn.disabled=false;btn.textContent="押せ！"},delay);
 }
 function memoryGame(){
+ startMini();
  const area=$("miniGameArea"),values=["A","B","C","D","A","B","C","D"];
  values.sort(()=>Math.random()-.5);let opened=[],matched=[];
  area.innerHTML='<div class="grid" id="memoryGrid"></div>';const grid=$("memoryGrid");
@@ -919,6 +944,130 @@ function memoryGame(){
   }
  };
  render();
+}
+
+/* 追加ミニゲーム（報酬は各ゲーム1日5回まで） */
+const MINI_LIMIT=5;
+let miniId=0,rhythmHit=null;
+function startMini(){miniId++;rhythmHit=null;return miniId}
+function miniLeft(key){const m=(d.mini||{})[key];return MINI_LIMIT-(m&&m.date===today()?m.count:0)}
+function useReward(key){
+ if(miniLeft(key)<=0)return false;
+ const count=MINI_LIMIT-miniLeft(key)+1;
+ d.mini=d.mini||{};d.mini[key]={date:today(),count};return true;
+}
+function miniShow(title,key,body){
+ $("miniGameArea").innerHTML=`<div class="card"><h3>${title}</h3><p class="muted">今日の報酬：あと${miniLeft(key)}回（0回でも遊べます）</p>${body}</div>`;
+ $("miniGameArea").scrollIntoView({block:"end"});
+}
+function miniResult(title,key,text,again){
+ miniShow(title,key,`<p><b>${text}</b></p><button class="primary" style="width:100%" onclick="${again}()">もう一度</button>`);
+}
+
+/* 釣り */
+function fishingGame(){
+ const id=startMini();
+ miniShow("釣り堀","fish",'<p id="fishMsg">ウキをじっと見て…</p><div class="pond"><span id="float"></span></div><button id="pull" class="blue" style="width:100%">引き上げる</button>');
+ let bite=false,done=false;
+ const end=text=>{done=true;save();miniResult("釣り堀","fish",text,"fishingGame")};
+ $("pull").onclick=()=>{
+  if(done||id!==miniId)return;
+  if(!bite)return end("早すぎた！魚に逃げられた。");
+  const r=Math.random(),fish=r<.05?"ぬしの魚":r<.3?"虹色の魚":"小魚";
+  if(!useReward("fish"))return end(fish+"を釣った！（今日の報酬は終了。放してあげた）");
+  d.inventory.push(fish);end(fish+"を釣った！持ち物から "+materials[fish]+" COINで売れます。");
+ };
+ setTimeout(()=>{
+  if(done||id!==miniId)return;
+  bite=true;$("float").classList.add("bite");$("fishMsg").textContent="かかった！今だ！";
+  setTimeout(()=>{if(!done&&id===miniId)end("逃げられてしまった…")},900);
+ },1500+Math.random()*3000);
+}
+
+/* 採掘 */
+function miningGame(){
+ const id=startMini();
+ const cells=[..."GOOOO"].concat(Array(20).fill("")).sort(()=>Math.random()-.5);
+ const opened=new Set(),found=[];let swings=8;
+ miniShow("採掘場","mine",'<p id="mineMsg"></p><div class="mine" id="mineGrid"></div>');
+ const rewarded=miniLeft("mine")>0;
+ const draw=()=>{
+  $("mineMsg").textContent="残り"+swings+"回　発見："+(found.join("、")||"なし");
+  $("mineGrid").innerHTML=cells.map((c,i)=>`<button data-i="${i}" class="${opened.has(i)?(c==="G"?"gem":c==="O"?"ore":"empty"):""}">${opened.has(i)?(c==="G"?"原石":c==="O"?"鉱石":"空"):"岩"}</button>`).join("");
+ };
+ $("mineGrid").onclick=e=>{
+  const i=Number(e.target.dataset.i);
+  if(e.target.dataset.i===undefined||opened.has(i)||swings<=0||id!==miniId)return;
+  if(opened.size===0&&rewarded){useReward("mine")}
+  opened.add(i);swings--;
+  if(cells[i]){const name=cells[i]==="G"?"宝石の原石":"鉄鉱石";found.push(name);if(rewarded)d.inventory.push(name)}
+  save();draw();
+  if(!swings)miniResult("採掘場","mine",(found.join("、")||"何も出なかった")+(rewarded?"（持ち物から売れます）":"（今日の報酬は終了）"),"miningGame");
+ };
+ draw();
+}
+
+/* リズム */
+function rhythmGame(){
+ const id=startMini(),TOTAL=20,GAP=650,FALL=1500,HIT=.85;
+ miniShow("リズムステージ","rhythm",'<p id="rhythmMsg">線に重なった瞬間に押そう（キーは ← ↓ →）</p><div class="lanes" id="lanes"><div></div><div></div><div></div></div><div class="grid3"><button data-l="0">左</button><button data-l="1">中</button><button data-l="2">右</button></div>');
+ const lanes=[...$("lanes").children],start=performance.now()+800;
+ const notes=Array.from({length:TOTAL},(_,i)=>({lane:Math.floor(Math.random()*3),time:start+FALL+i*GAP,el:null,done:false}));
+ let score=0;
+ rhythmHit=lane=>{
+  const now=performance.now();
+  const n=notes.find(n=>!n.done&&n.lane===lane&&Math.abs(n.time-now)<220);
+  if(!n)return;
+  n.done=true;const good=Math.abs(n.time-now)<110;score+=good?2:1;
+  if(n.el)n.el.remove();
+  $("rhythmMsg").textContent=(good?"ぴったり！":"おしい！")+"　得点 "+score;
+ };
+ document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("pointerdown",()=>rhythmHit&&rhythmHit(Number(b.dataset.l))));
+ function frame(){
+  if(id!==miniId)return;
+  const now=performance.now();
+  notes.forEach(n=>{
+   const p=(now-(n.time-FALL))/FALL*HIT;
+   if(n.done||p<0)return;
+   if(p>1){n.done=true;if(n.el)n.el.remove();return}
+   if(!n.el){n.el=document.createElement("i");lanes[n.lane].appendChild(n.el)}
+   n.el.style.top=p*100+"%";
+  });
+  if(now<notes[TOTAL-1].time+600)return requestAnimationFrame(frame);
+  rhythmHit=null;
+  const reward=score>=34?40:score>=24?25:score>=12?10:0;
+  let text="得点 "+score+" / "+TOTAL*2;
+  if(reward&&useReward("rhythm")){d.coin+=reward;d.totalEarned+=reward;text+="　"+reward+" COIN獲得！";save()}
+  miniResult("リズムステージ","rhythm",text,"rhythmGame");
+ }
+ requestAnimationFrame(frame);
+}
+document.addEventListener("keydown",e=>{
+ const lane={ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key];
+ if(lane===undefined||!rhythmHit||!$("minigames").classList.contains("active"))return;
+ e.preventDefault();if(!e.repeat)rhythmHit(lane);
+});
+
+/* レース */
+const racers=()=>[["こたどん",kotaSVG],["スライム",arts["スライム"]],["コウモリ",arts["森のコウモリ"]],["キノコ兵士",arts["キノコ兵士"]]];
+function raceGame(){
+ startMini();
+ miniShow("モンスターレース","race",'<p>1着を予想しよう。当たれば40 COIN！</p><div class="grid">'+racers().map((r,i)=>`<button onclick="runRace(${i})">${r[0]}</button>`).join("")+'</div>');
+}
+function runRace(pick){
+ const id=startMini(),list=racers(),pos=[0,0,0,0];
+ miniShow("モンスターレース","race",`<p>あなたの予想：${list[pick][0]}</p>`+list.map((r,i)=>`<div class="track"><span id="racer${i}">${svgBox(r[1])}</span></div>`).join(""));
+ const step=()=>{
+  if(id!==miniId)return;
+  pos.forEach((p,i)=>{pos[i]=p+Math.random()*7;$("racer"+i).style.left=Math.min(100,pos[i])*.85+"%"});
+  const best=Math.max(...pos);
+  if(best<100)return setTimeout(step,180);
+  const winner=pos.indexOf(best);
+  let text="1着は"+list[winner][0]+"！ "+(winner===pick?"予想的中！":"はずれ…");
+  if(winner===pick&&useReward("race")){d.coin+=40;d.totalEarned+=40;text+=" 40 COIN獲得！";save()}
+  setTimeout(()=>{if(id===miniId)miniResult("モンスターレース","race",text,"raceGame")},800);
+ };
+ step();
 }
 
 /* LINEシェア */
